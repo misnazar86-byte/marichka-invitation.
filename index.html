@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffe5ef">
+  <title>Для Марічки 💗</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top left,#fff8fb,#ffe2ed 48%,#eee4ff);color:#382735;overflow-x:hidden}
+    main{width:min(100%,540px);background:#fff;border-radius:28px;padding:clamp(22px,5vw,34px);box-shadow:0 18px 60px #7a3b5a24;text-align:center}
+    .heart{font-size:38px;margin-bottom:8px;animation:pulse 1.6s infinite}
+    h1{margin:0 0 10px;font-size:clamp(26px,6vw,34px);line-height:1.2}
+    .sub{color:#806b7b;margin:0 0 22px;line-height:1.5}
+    .actions{height:76px;display:flex;align-items:center;justify-content:center;gap:14px;position:relative;margin:12px 0 18px}
+    button{border:0;border-radius:15px;padding:14px 28px;font:inherit;font-size:17px;font-weight:750;cursor:pointer;touch-action:manipulation;transition:transform .16s,background .16s}
+    #yesBtn{background:#e65b91;color:white;box-shadow:0 7px 18px #e65b9140;min-width:130px}
+    #yesBtn:hover{background:#d94881;transform:translateY(-2px)}
+    #noBtn{background:#f3edf1;color:#765e70;min-width:110px;position:relative}
+    #details{display:none;text-align:left;margin-top:22px;border-top:1px solid #f1e3eb;padding-top:8px}
+    label.field-title{display:block;font-weight:700;margin:17px 0 8px}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .choice{border:1.5px solid #ead6e2;border-radius:13px;padding:11px;background:#fff;display:flex;gap:8px;align-items:center;font-weight:500}
+    input[type=text],input[type=date],input[type=time],textarea{width:100%;padding:12px;border:1.5px solid #ead6e2;border-radius:12px;font:inherit;background:#fff}
+    textarea{min-height:82px;resize:vertical}
+    #sendBtn{width:100%;margin-top:22px;background:#e65b91;color:white}
+    #sendBtn:disabled{opacity:.6;cursor:wait}
+    #status{text-align:center;color:#765e70;min-height:24px;margin:15px 0 0;font-size:14px}
+    .hint{text-align:center;color:#a08d9b;font-size:12px;margin:12px 0 0}
+    @keyframes pulse{50%{transform:scale(1.12)}}
+    @media(max-width:390px){.choices{grid-template-columns:1fr}.actions{gap:9px}button{padding:13px 20px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="heart">💗</div>
+  <h1>Марічко, підемо погуляємо? 🥺</h1>
+  <p class="sub">Я маю одну маленьку пропозицію для тебе…</p>
+  <div class="actions" id="actions">
+    <button id="yesBtn" type="button">Так 💕</button>
+    <button id="noBtn" type="button">Ні 🙈</button>
+  </div>
+
+  <form id="details">
+    <p class="sub">Ура! Тоді давай виберемо, як проведемо час 😊</p>
+    <label class="field-title">Що оберемо?</label>
+    <div class="choices">
+      <label class="choice"><input type="checkbox" name="plans" value="Прогулянка"> Прогулянка 🚶‍♀️</label>
+      <label class="choice"><input type="checkbox" name="plans" value="Кава"> Кава ☕</label>
+      <label class="choice"><input type="checkbox" name="plans" value="Чортове колесо"> Чортове колесо 🎡</label>
+      <label class="choice"><input type="checkbox" name="plans" value="Піца"> Піца 🍕</label>
+      <label class="choice"><input type="checkbox" name="plans" value="Сюрприз"> Сюрприз 🎁</label>
+      <label class="choice"><input type="checkbox" name="plans" value="Просто побути разом"> Просто побути разом 💞</label>
+    </div>
+    <label class="field-title" for="other">Або свій варіант</label>
+    <input id="other" name="other" type="text" placeholder="Напиши, що хочеш...">
+    <label class="field-title" for="date">Коли тобі зручно?</label>
+    <input id="date" name="date" type="date">
+    <label class="field-title" for="time">Приблизно о котрій?</label>
+    <input id="time" name="time" type="time">
+    <label class="field-title" for="wish">Щось ще хочеш додати?</label>
+    <textarea id="wish" name="wish" placeholder="Твої побажання..."></textarea>
+    <button id="sendBtn" type="submit">Надіслати відповідь 💌</button>
+    <p class="hint">Твоя відповідь прийде Назару в Telegram.</p>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const actions = document.getElementById('actions');
+const form = document.getElementById('details');
+const statusEl = document.getElementById('status');
+const sendBtn = document.getElementById('sendBtn');
+
+// Кнопка «Ні» тікає, коли до неї намагаються натиснути.
+function moveNoButton(){
+  const area = actions.getBoundingClientRect();
+  const maxX = Math.max(0, area.width - noBtn.offsetWidth);
+  const maxY = 58;
+  const x = Math.random() * maxX - maxX / 2;
+  const y = (Math.random() * maxY - maxY / 2);
+  noBtn.style.position = 'absolute';
+  noBtn.style.left = `calc(50% + ${x}px)`;
+  noBtn.style.top = `calc(50% + ${y}px)`;
+  noBtn.style.transform = 'translate(-50%,-50%)';
+}
+noBtn.addEventListener('pointerenter', moveNoButton);
+noBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); moveNoButton(); });
+noBtn.addEventListener('click', (e) => { e.preventDefault(); moveNoButton(); });
+
+yesBtn.addEventListener('click', async () => {
+  yesBtn.disabled = true;
+  noBtn.hidden = true;
+  actions.style.height = 'auto';
+  statusEl.textContent = 'Я так і знав 😊💗';
+  form.style.display = 'block';
+  form.scrollIntoView({behavior:'smooth', block:'start'});
+  try {
+    await fetch('/.netlify/functions/notify', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({answer:'Так 💗'})
+    });
+  } catch (_) {}
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = new FormData(form);
+  const payload = {
+    answer:'Так 💗', plans:data.getAll('plans'), other:data.get('other') || '',
+    date:data.get('date') || '', time:data.get('time') || '', wish:data.get('wish') || ''
+  };
+  sendBtn.disabled = true;
+  statusEl.textContent = 'Надсилаю деталі...';
+  try {
+    const res = await fetch('/.netlify/functions/notify', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Не вдалося надіслати');
+    statusEl.textContent = 'Готово! Деталі вже надіслані 💗';
+    sendBtn.textContent = 'Надіслано ✓';
+  } catch (err) {
+    statusEl.textContent = 'Не вдалося надіслати деталі. Спробуй ще раз.';
+    sendBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
